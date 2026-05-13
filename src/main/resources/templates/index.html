@@ -8,123 +8,50 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
     <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
-        body {
-            background: #000;
-            margin: 0;
-            overflow: hidden;
-        }
-        #supreme-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 1;
-        }
-        .hud-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 10;
-            border: 2px solid rgba(0, 255, 255, 0.05);
-            box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
-        }
-        .hud-content { pointer-events: auto; }
-        
-        .meta-nav {
-            position: fixed;
-            left: 30px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            z-index: 100;
-        }
-        .meta-btn {
-            width: 80px;
-            height: 80px;
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: all 0.3s;
-            font-size: 0.7rem;
-            text-align: center;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        .meta-btn i { font-size: 1.2rem; margin-bottom: 5px; }
-        .meta-btn:hover, .meta-btn.active {
-            background: rgba(0, 255, 255, 0.2);
-            border-color: rgba(0, 255, 255, 0.5);
-            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
-            transform: scale(1.1) translateX(10px);
-            color: #0ff;
-        }
-
-        .system-info {
-            position: fixed;
-            top: 40px;
-            right: 40px;
-            text-align: right;
-            color: #0ff;
-            font-family: 'Fira Code', monospace;
-            text-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-        }
-        
+        #supreme-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
         .room-title-3d {
             position: fixed;
-            bottom: 40px;
-            left: 40px;
-            color: rgba(255,255,255,0.1);
-            font-size: 5rem;
+            bottom: 20px;
+            left: 110px;
+            color: rgba(255,255,255,0.05);
+            font-size: 4rem;
             font-weight: 900;
             text-transform: uppercase;
             pointer-events: none;
-            line-height: 0.8;
+            z-index: 2;
         }
     </style>
 </head>
 <body class="fade-in">
     <div id="supreme-container"></div>
-    
-    <div class="room-title-3d">PRIVATE<br>ROOM</div>
+    <div class="room-title-3d">PRIVATE ROOM</div>
 
     <div class="hud-overlay">
+        <!-- Navigation Sidebar -->
         <div class="meta-nav hud-content">
-            <a href="/" class="meta-btn active"><span>ROOM</span><br>部屋</a>
-            <a href="/garden" class="meta-btn"><span>GARDEN</span><br>庭</a>
-            <a href="/aquarium" class="meta-btn"><span>AQUA</span><br>水槽</a>
-            <a href="/farm" class="meta-btn"><span>FARM</span><br>牧場</a>
-            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
+            <a href="/" class="meta-btn active"><span>ROOM</span>部屋</a>
+            <a href="/garden" class="meta-btn"><span>GARDEN</span>庭</a>
+            <a href="/aquarium" class="meta-btn"><span>AQUA</span>水槽</a>
+            <a href="/farm" class="meta-btn"><span>FARM</span>牧場</a>
+            <a href="/products" class="meta-btn mt-2" style="color: #ff0; border-color: rgba(255,255,0,0.3);"><span>SHOP</span>店</a>
         </div>
 
-        <div class="system-info hud-content">
-            <div class="h2 brand mb-0" style="letter-spacing: 5px;">KOTAN OS v5.0</div>
-            <div class="small opacity-50">LOCATION: CORE_PRIVATE_SECTOR</div>
-            <div class="mt-4">
-                <button onclick="toggleTestMode()" class="btn btn-outline-info btn-sm rounded-pill px-4 py-2" style="border-width: 2px; font-weight: 800;">ADMIN CONSOLE</button>
-            </div>
+        <!-- System Info (Top Right) -->
+        <div class="status-panel hud-content">
+            <div class="brand mb-1" style="color: var(--meta-cyan); font-size: 1.2rem;">KOTAN OS v5.2</div>
+            <div class="small opacity-50 mb-3">SECURE_ROOM_LINK_ACTIVE</div>
+            <button onclick="toggleTestMode()" class="btn btn-outline-info btn-sm w-100 rounded-pill">ADMIN CONSOLE</button>
         </div>
 
-        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #0ff; box-shadow: 0 0 50px rgba(0,255,255,0.2);">
-            <h5 class="border-bottom pb-2 mb-4 text-info fw-bold">SYSTEM DIAGNOSTICS</h5>
-            <div class="d-flex align-items-center gap-3 mb-4">
-                <span>ログイン日数:</span>
-                <input type="number" id="test-login" th:value="${session.user.loginCount}" style="width: 80px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 8px; padding: 5px 10px;">
+        <!-- Test Panel -->
+        <div id="test-panel" class="hud-content glass-card" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 300px; border-color: var(--meta-cyan); padding: 20px;">
+            <h6 class="border-bottom pb-2 mb-3 text-info fw-bold">SYSTEM_DIAGNOSTICS</h6>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <small>ログイン日数</small>
+                <input type="number" id="test-login" th:value="${session.user.loginCount}" style="width: 70px; background: rgba(0,0,0,0.5); color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding: 2px 8px;">
             </div>
-            <button onclick="updateTestLogin()" class="btn btn-info w-100 mb-2 py-2 fw-bold">設定を適用</button>
-            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品を一括取得</button>
+            <button onclick="updateTestLogin()" class="btn btn-info btn-sm w-100 mb-2 py-2 fw-bold">適用</button>
+            <button onclick="buyAllProducts()" class="btn btn-warning btn-sm w-100 py-2 fw-bold">全商品取得</button>
         </div>
     </div>
 
@@ -145,13 +72,14 @@
             sprite.userData = { id: item.id, type: 'item' };
         });
 
-        // 3Dドラッグ＆ドロップ
         const raycaster = new THREE.Raycaster();
         const mouse = new THREE.Vector2();
         let selectedObject = null;
 
+        // UIクリック時にイベントを伝播させない
         window.addEventListener('mousedown', (e) => {
-            if (e.target.tagName !== 'CANVAS') return;
+            if (e.target.closest('.hud-content')) return;
+            
             mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(mouse, engine.camera);
@@ -170,27 +98,22 @@
                 const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
                 const pos = new THREE.Vector3();
                 raycaster.ray.intersectPlane(plane, pos);
-                
-                // 範囲制限
                 pos.x = Math.max(-7, Math.min(7, pos.x));
                 pos.z = Math.max(-7, Math.min(7, pos.z));
-                
                 selectedObject.position.x = pos.x;
                 selectedObject.position.z = pos.z;
             }
         });
 
-        window.addEventListener('mouseup', () => {
+        window.addEventListener('mouseup', (e) => {
             if (selectedObject) {
                 gsap.to(selectedObject.scale, { 
                     x: selectedObject.userData.type === 'avatar' ? 2.5 : 1.8, 
                     y: selectedObject.userData.type === 'avatar' ? 2.5 : 1.8, 
                     duration: 0.2 
                 });
-                
                 const x = Math.round(selectedObject.position.x + 7.5);
                 const z = Math.round(selectedObject.position.z + 7.5);
-                
                 if (selectedObject.userData.type === 'avatar') {
                     fetch(`/room/avatar/move?x=${x}&y=${z}`, { method: 'POST' });
                 } else if (selectedObject.userData.id) {

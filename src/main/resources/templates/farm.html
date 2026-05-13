@@ -8,173 +8,99 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
     <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
-        body { background: #000; margin: 0; overflow: hidden; }
         #supreme-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
-        .hud-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
-        .hud-content { pointer-events: auto; }
-        
-        .meta-nav {
-            position: fixed;
-            left: 30px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            z-index: 100;
-        }
-        .meta-btn {
-            width: 80px;
-            height: 80px;
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: all 0.3s;
-            font-size: 0.7rem;
-            font-weight: 700;
-        }
-        .meta-btn:hover, .meta-btn.active {
-            background: rgba(245, 158, 11, 0.2);
-            border-color: rgba(245, 158, 11, 0.5);
-            box-shadow: 0 0 30px rgba(245, 158, 11, 0.4);
-            transform: scale(1.1) translateX(10px);
-            color: #fbbf24;
-        }
-
         .farm-title-3d {
             position: fixed;
-            bottom: 40px;
-            left: 40px;
-            color: rgba(245, 158, 11, 0.1);
-            font-size: 5rem;
+            bottom: 20px;
+            left: 110px;
+            color: rgba(245, 158, 11, 0.05);
+            font-size: 4rem;
             font-weight: 900;
             text-transform: uppercase;
             pointer-events: none;
+            z-index: 2;
         }
-
-        .gacha-panel {
+        .coupon-list-v2 {
             position: fixed;
-            top: 40px;
-            right: 40px;
-            width: 350px;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(20px);
-            border-radius: 25px;
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            padding: 30px;
-            color: #fff;
-            text-align: center;
-        }
-        
-        .coupon-list {
-            position: fixed;
-            bottom: 40px;
-            right: 40px;
-            width: 350px;
-            max-height: 300px;
+            bottom: 120px;
+            right: 20px;
+            width: 320px;
+            max-height: 250px;
             overflow-y: auto;
             pointer-events: auto;
+            z-index: 5;
+            padding-right: 5px;
         }
-        .mini-coupon {
-            background: rgba(255,255,255,0.05);
-            border: 1px dashed rgba(245, 158, 11, 0.5);
-            padding: 10px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .coupon-list-v2::-webkit-scrollbar { width: 4px; }
+        .coupon-list-v2::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.5); border-radius: 2px; }
     </style>
 </head>
 <body class="fade-in">
     <div id="supreme-container"></div>
-    <div class="farm-title-3d">GOLDEN<br>PASTURE</div>
+    <div class="farm-title-3d">GOLDEN PASTURE</div>
 
     <div class="hud-overlay">
+        <!-- Navigation Sidebar -->
         <div class="meta-nav hud-content">
-            <a href="/" class="meta-btn"><span>ROOM</span><br>部屋</a>
-            <a href="/garden" class="meta-btn"><span>GARDEN</span><br>庭</a>
-            <a href="/aquarium" class="meta-btn"><span>AQUA</span><br>水槽</a>
-            <a href="/farm" class="meta-btn active"><span>FARM</span><br>牧場</a>
-            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
+            <a href="/" class="meta-btn"><span>ROOM</span>部屋</a>
+            <a href="/garden" class="meta-btn"><span>GARDEN</span>庭</a>
+            <a href="/aquarium" class="meta-btn"><span>AQUA</span>水槽</a>
+            <a href="/farm" class="meta-btn active"><span>FARM</span>牧場</a>
+            <a href="/products" class="meta-btn mt-2" style="color: #ff0; border-color: rgba(255,255,0,0.3);"><span>SHOP</span>店</a>
         </div>
 
-        <div class="gacha-panel hud-content">
-            <h4 class="brand mb-4 text-warning">HARVEST GACHA</h4>
-            <div class="mb-4">
-                <small class="opacity-50">ANIMAL TOTAL VALUE</small>
-                <div class="h2 text-warning" th:text="${totalAnimalPrice} + ' 円'"></div>
+        <!-- Harvest Gacha (Top Right) -->
+        <div class="status-panel hud-content" style="width: 320px; border-color: rgba(245, 158, 11, 0.3);">
+            <h4 class="brand mb-3 text-warning">HARVEST CONSOLE</h4>
+            <div class="mb-3">
+                <small class="opacity-50">ANIMAL VALUE</small>
+                <div class="h2 text-warning brand" th:text="${totalAnimalPrice} + ' 円'"></div>
             </div>
             <form th:action="@{/farm/gacha}" method="post">
-                <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill fw-bold py-3" th:disabled="${totalAnimalPrice <= 0}">
-                    収穫を開始する
-                </button>
+                <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill fw-bold py-2 mb-3" th:disabled="${totalAnimalPrice <= 0}">ROLL GACHA</button>
             </form>
-            <div class="mt-4">
-                <button onclick="toggleTestMode()" class="btn btn-outline-warning btn-sm w-100 rounded-pill">管理者コンソール</button>
-            </div>
+            <button onclick="toggleTestMode()" class="btn btn-outline-warning btn-sm w-100 rounded-pill">ADMIN CONSOLE</button>
         </div>
 
-        <div class="coupon-list hud-content">
-            <div th:each="coupon : ${coupons}" class="mini-coupon">
-                <div>
-                    <div class="fw-bold" th:text="${coupon.amount} + '円 OFF'"></div>
-                    <small class="opacity-50">Discount Ticket</small>
+        <!-- Coupons (Bottom Right) -->
+        <div class="coupon-list-v2 hud-content">
+            <h6 class="text-uppercase small opacity-50 mb-3 tracking-widest text-end">ACTIVE COUPONS</h6>
+            <div th:each="coupon : ${coupons}" class="glass-card mb-2" style="padding: 12px; border-style: dashed; border-color: rgba(245,158,11,0.5);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="h5 mb-0 text-warning" th:text="${coupon.amount} + '円'"></span>
+                    <span class="badge bg-warning text-dark">VALID</span>
                 </div>
-                <span class="badge bg-warning text-dark">READY</span>
             </div>
+            <div th:if="${#lists.isEmpty(coupons)}" class="text-end small opacity-25">No coupons found.</div>
         </div>
 
-        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #f59e0b; z-index: 1000;">
-            <h5 class="border-bottom pb-2 mb-4 text-warning fw-bold">FINANCIAL_CONSOLE</h5>
-            <div class="mb-4">
-                ユーザー: <span class="text-white" th:text="${session.user.name}"></span>
-            </div>
-            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品取得</button>
+        <!-- Test Panel -->
+        <div id="test-panel" class="hud-content glass-card" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 320px; border-color: #f59e0b; padding: 25px; z-index: 2000;">
+            <h6 class="border-bottom pb-2 mb-3 text-warning fw-bold">FINANCIAL_SIMULATOR</h6>
+            <div class="mb-4">USER: <span class="text-white" th:text="${session.user.name}"></span></div>
+            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品を一括取得</button>
         </div>
     </div>
 
     <script th:inline="javascript">
         const engine = new SupremeEngine('supreme-container');
-        const platform = engine.createPlatform(0x78350f); // Golden brown platform
-        
-        const totalAnimalPrice = /*[[${totalAnimalPrice}]]*/ 0;
-
-        // 牧場演出：黄金の草原
+        const platform = engine.createPlatform(0x78350f);
         engine.scene.background = new THREE.Color(0x1a0f00);
         
-        // どうぶつの配置（価格に応じて数を変える）
+        const totalAnimalPrice = /*[[${totalAnimalPrice}]]*/ 0;
         const animalCount = Math.min(20, Math.floor(totalAnimalPrice / 1000) + 1);
         for(let i=0; i<animalCount; i++) {
             const x = THREE.MathUtils.randFloatSpread(10);
             const z = THREE.MathUtils.randFloatSpread(10);
             const sprite = engine.addSprite('/images/animal.png', x, z, 2);
-            
-            // 跳ねるアニメーション
-            gsap.to(sprite.position, {
-                y: 1.5,
-                duration: 0.5 + Math.random(),
-                repeat: -1,
-                yoyo: true,
-                ease: "bounce.out",
-                delay: Math.random()
-            });
+            gsap.to(sprite.position, { y: 1.5, duration: 0.5 + Math.random(), repeat: -1, yoyo: true, ease: "bounce.out", delay: Math.random() });
         }
 
-        // カメラ演出：ゆっくり回転
         const originalAnimate = engine.animate.bind(engine);
         engine.animate = function() {
-            const time = Date.now() * 0.0005;
-            engine.camera.position.x = Math.cos(time) * 15;
-            engine.camera.position.z = Math.sin(time) * 15;
+            const time = Date.now() * 0.0003;
+            engine.camera.position.x = Math.cos(time) * 12;
+            engine.camera.position.z = Math.sin(time) * 12;
             engine.camera.lookAt(0, 0, 0);
             originalAnimate();
         };

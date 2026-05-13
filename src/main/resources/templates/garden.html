@@ -8,142 +8,77 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
     <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
-        body { background: #000; margin: 0; overflow: hidden; }
         #supreme-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
-        .hud-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
-        .hud-content { pointer-events: auto; }
-        
-        .meta-nav {
-            position: fixed;
-            left: 30px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            z-index: 100;
-        }
-        .meta-btn {
-            width: 80px;
-            height: 80px;
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: all 0.3s;
-            font-size: 0.7rem;
-            font-weight: 700;
-        }
-        .meta-btn:hover, .meta-btn.active {
-            background: rgba(16, 185, 129, 0.2);
-            border-color: rgba(16, 185, 129, 0.5);
-            box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
-            transform: scale(1.1) translateX(10px);
-            color: #34d399;
-        }
-
         .garden-title-3d {
             position: fixed;
-            bottom: 40px;
-            left: 40px;
-            color: rgba(16, 185, 129, 0.1);
-            font-size: 5rem;
+            bottom: 20px;
+            left: 110px;
+            color: rgba(16, 185, 129, 0.05);
+            font-size: 4rem;
             font-weight: 900;
             text-transform: uppercase;
             pointer-events: none;
-        }
-
-        .plant-hud {
-            position: fixed;
-            right: 40px;
-            top: 40px;
-            width: 300px;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            padding: 20px;
-            color: #fff;
+            z-index: 2;
         }
     </style>
 </head>
 <body class="fade-in">
     <div id="supreme-container"></div>
-    <div class="garden-title-3d">EMERALD<br>GARDEN</div>
+    <div class="garden-title-3d">EMERALD GARDEN</div>
 
     <div class="hud-overlay">
+        <!-- Navigation Sidebar -->
         <div class="meta-nav hud-content">
-            <a href="/" class="meta-btn"><span>ROOM</span><br>部屋</a>
-            <a href="/garden" class="meta-btn active"><span>GARDEN</span><br>庭</a>
-            <a href="/aquarium" class="meta-btn"><span>AQUA</span><br>水槽</a>
-            <a href="/farm" class="meta-btn"><span>FARM</span><br>牧場</a>
-            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
+            <a href="/" class="meta-btn"><span>ROOM</span>部屋</a>
+            <a href="/garden" class="meta-btn active"><span>GARDEN</span>庭</a>
+            <a href="/aquarium" class="meta-btn"><span>AQUA</span>水槽</a>
+            <a href="/farm" class="meta-btn"><span>FARM</span>牧場</a>
+            <a href="/products" class="meta-btn mt-2" style="color: #ff0; border-color: rgba(255,255,0,0.3);"><span>SHOP</span>店</a>
         </div>
 
-        <div class="plant-hud hud-content">
-            <h5 class="brand mb-3 text-success">GARDEN STATS</h5>
-            <div class="mb-2">ログイン日数: <span class="h4" th:text="${userLoginCount}"></span></div>
-            <p class="small opacity-50 mb-0">すべての作物が健全に成長しています。</p>
-            <div class="mt-4">
-                <button onclick="toggleTestMode()" class="btn btn-outline-success btn-sm w-100 rounded-pill">管理者コンソール</button>
-            </div>
+        <!-- Garden Stats (Top Right) -->
+        <div class="status-panel hud-content" style="border-color: rgba(16, 185, 129, 0.3);">
+            <div class="brand mb-1" style="color: #34d399; font-size: 1.2rem;">BIO_LINK ACTIVE</div>
+            <div class="mb-3">成長サイクル: <span class="h4" th:text="${userLoginCount}"></span> 日目</div>
+            <button onclick="toggleTestMode()" class="btn btn-outline-success btn-sm w-100 rounded-pill">ADMIN CONSOLE</button>
         </div>
 
-        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #10b981;">
-            <h5 class="border-bottom pb-2 mb-4 text-success fw-bold">ENVIRONMENT_TEST</h5>
-            <div class="d-flex align-items-center gap-3 mb-4">
-                <span>ログイン日数:</span>
-                <input type="number" id="test-login" th:value="${userLoginCount}" style="width: 80px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 8px; padding: 5px 10px;">
+        <!-- Test Panel -->
+        <div id="test-panel" class="hud-content glass-card" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 300px; border-color: #10b981; padding: 20px;">
+            <h6 class="border-bottom pb-2 mb-3 text-success fw-bold">ENVIRONMENT_CONFIG</h6>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <small>ログイン日数</small>
+                <input type="number" id="test-login" th:value="${userLoginCount}" style="width: 70px; background: rgba(0,0,0,0.5); color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding: 2px 8px;">
             </div>
-            <button onclick="updateTestLogin()" class="btn btn-success w-100 mb-2 py-2 fw-bold">適用</button>
-            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品取得</button>
+            <button onclick="updateTestLogin()" class="btn btn-success btn-sm w-100 mb-2 py-2 fw-bold">適用</button>
+            <button onclick="buyAllProducts()" class="btn btn-warning btn-sm w-100 py-2 fw-bold">全商品取得</button>
         </div>
     </div>
 
     <script th:inline="javascript">
         const engine = new SupremeEngine('supreme-container');
-        const platform = engine.createPlatform(0x064e3b); // Greenish platform
+        const platform = engine.createPlatform(0x064e3b);
         
         const plantsData = /*[[${plants}]]*/ [];
         const loginCount = /*[[${userLoginCount}]]*/ 0;
 
-        // 3D庭園の演出：地面を草っぽく
-        platform.material.roughness = 0.8;
-        platform.material.metalness = 0.2;
-
-        // 作物の配置
         plantsData.forEach((plant, index) => {
             const level = loginCount - plant.plantedLoginCount;
             const x = (index % 4) * 3 - 4.5;
             const z = Math.floor(index / 4) * 3 - 4.5;
-            
-            // 植物の3D表現：レベルに応じてスケールを変える
-            const scale = 1 + (level * 0.2);
+            const scale = 1.2 + (level * 0.2);
             const sprite = engine.addSprite('/images/vegetable.png', x, z, scale);
-            
-            // 成長演出（GSAPでゆらゆらさせる）
             gsap.to(sprite.position, {
-                y: sprite.position.y + 0.2,
+                y: sprite.position.y + 0.3,
                 duration: 2 + Math.random(),
                 repeat: -1,
                 yoyo: true,
                 ease: "power1.inOut"
             });
-            
-            // パーティクル演出（火の粉のようなもの）
-            const glow = engine.addSprite('/images/vegetable.png', x, z, scale * 1.2);
-            glow.material.opacity = 0.1;
-            glow.material.blending = THREE.AdditiveBlending;
         });
 
-        // カメラ移動
         engine.camera.position.set(12, 12, 12);
+        engine.camera.lookAt(0, 0, 0);
 
         function toggleTestMode() {
             const panel = document.getElementById('test-panel');

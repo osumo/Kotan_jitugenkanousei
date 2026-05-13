@@ -6,6 +6,7 @@
     --text-color: #ffffff;
     --meta-cyan: #00ffff;
     --meta-magenta: #ff00ff;
+    --hud-z: 1000;
 }
 
 body {
@@ -14,6 +15,8 @@ body {
     margin: 0;
     overflow: hidden;
     background: #000;
+    width: 100vw;
+    height: 100vh;
 }
 
 .brand {
@@ -27,24 +30,89 @@ h1, h2, h3 {
     font-weight: 700;
 }
 
-.fade-in {
-    animation: fadeIn 1s ease-out forwards;
+/* Global HUD Overlay Fix */
+.hud-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none; /* Let events pass to 3D canvas by default */
+    z-index: var(--hud-z);
 }
 
+.hud-content {
+    pointer-events: auto; /* Enable clicks for UI elements */
+}
+
+/* Responsive Navigation */
+.meta-nav {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 10px;
+    scrollbar-width: none; /* Hide scrollbar for clean HUD look */
+}
+.meta-nav::-webkit-scrollbar { display: none; }
+
+.meta-btn {
+    width: 70px;
+    height: 70px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.meta-btn:hover, .meta-btn.active {
+    background: rgba(0, 255, 255, 0.15);
+    border-color: var(--meta-cyan);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+/* Status Panels */
+.status-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(15px);
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Animations */
+.fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+}
 @keyframes fadeIn {
-    from { opacity: 0; filter: blur(20px); }
+    from { opacity: 0; filter: blur(10px); }
     to { opacity: 1; filter: blur(0); }
 }
 
+/* Utility */
 .glass-card {
     background: var(--primary-glass);
     backdrop-filter: blur(20px);
     border: 1px solid var(--primary-glass-border);
     border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-}
-
-.play-area-nav {
-    display: none; /* Metaverse uses HUD */
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
 }
