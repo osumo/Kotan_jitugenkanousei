@@ -84,8 +84,8 @@
 
     <script th:inline="javascript">
         const engine = new SupremeEngine('supreme-container');
+        engine.setBackground('/images/bg_farm.png');
         const platform = engine.createPlatform(0x78350f);
-        engine.scene.background = new THREE.Color(0x1a0f00);
         
         const totalAnimalPrice = /*[[${totalAnimalPrice}]]*/ 0;
         const animalCount = Math.min(20, Math.floor(totalAnimalPrice / 1000) + 1);

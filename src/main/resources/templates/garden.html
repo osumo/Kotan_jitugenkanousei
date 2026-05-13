@@ -58,6 +58,7 @@
 
     <script th:inline="javascript">
         const engine = new SupremeEngine('supreme-container');
+        engine.setBackground('/images/bg_garden.png');
         const platform = engine.createPlatform(0x064e3b);
         
         const plantsData = /*[[${plants}]]*/ [];

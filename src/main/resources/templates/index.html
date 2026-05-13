@@ -57,6 +57,7 @@
 
     <script th:inline="javascript">
         const engine = new SupremeEngine('supreme-container');
+        engine.setBackground('/images/bg_room.png');
         const platform = engine.createPlatform(0x2a2a4a);
         
         const itemsData = /*[[${roomItems}]]*/ [];

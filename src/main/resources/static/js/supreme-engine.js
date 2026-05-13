@@ -106,7 +106,16 @@ class SupremeEngine {
             duration: duration,
             ease: "power2.inOut"
         });
-        // Note: lookAt transition is more complex, simplified here
+    }
+
+    setBackground(imagePath) {
+        const loader = new THREE.TextureLoader();
+        loader.load(imagePath, (texture) => {
+            this.scene.background = texture;
+            if (this.stars) {
+                this.scene.remove(this.stars);
+            }
+        });
     }
 }
 

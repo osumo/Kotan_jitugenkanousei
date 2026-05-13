@@ -83,8 +83,8 @@
 
     <script th:inline="javascript">
         const engine = new SupremeEngine('supreme-container');
+        engine.setBackground('/images/bg_aqua.png');
         const platform = engine.createPlatform(0x0c4a6e);
-        engine.scene.background = new THREE.Color(0x000a1a);
         engine.scene.fog = new THREE.FogExp2(0x000a1a, 0.05);
 
         const bubbleCount = 100;
