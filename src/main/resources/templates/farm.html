@@ -40,7 +40,7 @@
     <div class="farm-title-3d">GOLDEN PASTURE</div>
 
     <div class="hud-overlay">
-        <!-- Navigation Sidebar -->
+        <!-- ナビゲーション -->
         <div class="meta-nav hud-content">
             <a href="/" class="meta-btn"><span>ROOM</span>部屋</a>
             <a href="/garden" class="meta-btn"><span>GARDEN</span>庭</a>
@@ -49,35 +49,35 @@
             <a href="/products" class="meta-btn mt-2" style="color: #ff0; border-color: rgba(255,255,0,0.3);"><span>SHOP</span>店</a>
         </div>
 
-        <!-- Harvest Gacha (Top Right) -->
+        <!-- 収穫ガチャ -->
         <div class="status-panel hud-content" style="width: 320px; border-color: rgba(245, 158, 11, 0.3);">
-            <h4 class="brand mb-3 text-warning">HARVEST CONSOLE</h4>
+            <h4 class="brand mb-3 text-warning">収穫コンソール</h4>
             <div class="mb-3">
-                <small class="opacity-50">ANIMAL VALUE</small>
+                <small class="opacity-50 text-uppercase">どうぶつの総価値</small>
                 <div class="h2 text-warning brand" th:text="${totalAnimalPrice} + ' 円'"></div>
             </div>
             <form th:action="@{/farm/gacha}" method="post">
-                <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill fw-bold py-2 mb-3" th:disabled="${totalAnimalPrice <= 0}">ROLL GACHA</button>
+                <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill fw-bold py-2 mb-3" th:disabled="${totalAnimalPrice <= 0}">ガチャを回す</button>
             </form>
-            <button onclick="toggleTestMode()" class="btn btn-outline-warning btn-sm w-100 rounded-pill">ADMIN CONSOLE</button>
+            <button onclick="toggleTestMode()" class="btn btn-outline-warning btn-sm w-100 rounded-pill">管理者コンソール</button>
         </div>
 
-        <!-- Coupons (Bottom Right) -->
+        <!-- クーポン一覧 -->
         <div class="coupon-list-v2 hud-content">
-            <h6 class="text-uppercase small opacity-50 mb-3 tracking-widest text-end">ACTIVE COUPONS</h6>
+            <h6 class="text-uppercase small opacity-50 mb-3 tracking-widest text-end">所持クーポン</h6>
             <div th:each="coupon : ${coupons}" class="glass-card mb-2" style="padding: 12px; border-style: dashed; border-color: rgba(245,158,11,0.5);">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="h5 mb-0 text-warning" th:text="${coupon.amount} + '円'"></span>
-                    <span class="badge bg-warning text-dark">VALID</span>
+                    <span class="badge bg-warning text-dark">有効</span>
                 </div>
             </div>
-            <div th:if="${#lists.isEmpty(coupons)}" class="text-end small opacity-25">No coupons found.</div>
+            <div th:if="${#lists.isEmpty(coupons)}" class="text-end small opacity-25">クーポンはありません。</div>
         </div>
 
-        <!-- Test Panel -->
+        <!-- テストパネル -->
         <div id="test-panel" class="hud-content glass-card" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 320px; border-color: #f59e0b; padding: 25px; z-index: 2000;">
-            <h6 class="border-bottom pb-2 mb-3 text-warning fw-bold">FINANCIAL_SIMULATOR</h6>
-            <div class="mb-4">USER: <span class="text-white" th:text="${session.user.name}"></span></div>
+            <h6 class="border-bottom pb-2 mb-3 text-warning fw-bold">経済シミュレーター</h6>
+            <div class="mb-4">ユーザー: <span class="text-white" th:text="${session.user.name}"></span></div>
             <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品を一括取得</button>
         </div>
     </div>

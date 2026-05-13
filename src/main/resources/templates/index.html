@@ -27,7 +27,7 @@
     <div class="room-title-3d">PRIVATE ROOM</div>
 
     <div class="hud-overlay">
-        <!-- Navigation Sidebar -->
+        <!-- ナビゲーション -->
         <div class="meta-nav hud-content">
             <a href="/" class="meta-btn active"><span>ROOM</span>部屋</a>
             <a href="/garden" class="meta-btn"><span>GARDEN</span>庭</a>
@@ -36,16 +36,16 @@
             <a href="/products" class="meta-btn mt-2" style="color: #ff0; border-color: rgba(255,255,0,0.3);"><span>SHOP</span>店</a>
         </div>
 
-        <!-- System Info (Top Right) -->
+        <!-- システム情報 -->
         <div class="status-panel hud-content">
             <div class="brand mb-1" style="color: var(--meta-cyan); font-size: 1.2rem;">KOTAN OS v5.2</div>
-            <div class="small opacity-50 mb-3">SECURE_ROOM_LINK_ACTIVE</div>
-            <button onclick="toggleTestMode()" class="btn btn-outline-info btn-sm w-100 rounded-pill">ADMIN CONSOLE</button>
+            <div class="small opacity-50 mb-3">プライベート・セクター接続中</div>
+            <button onclick="toggleTestMode()" class="btn btn-outline-info btn-sm w-100 rounded-pill">管理者コンソール</button>
         </div>
 
-        <!-- Test Panel -->
+        <!-- テストパネル -->
         <div id="test-panel" class="hud-content glass-card" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 300px; border-color: var(--meta-cyan); padding: 20px;">
-            <h6 class="border-bottom pb-2 mb-3 text-info fw-bold">SYSTEM_DIAGNOSTICS</h6>
+            <h6 class="border-bottom pb-2 mb-3 text-info fw-bold">システム診断</h6>
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <small>ログイン日数</small>
                 <input type="number" id="test-login" th:value="${session.user.loginCount}" style="width: 70px; background: rgba(0,0,0,0.5); color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding: 2px 8px;">
@@ -76,10 +76,8 @@
         const mouse = new THREE.Vector2();
         let selectedObject = null;
 
-        // UIクリック時にイベントを伝播させない
         window.addEventListener('mousedown', (e) => {
             if (e.target.closest('.hud-content')) return;
-            
             mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
             raycaster.setFromCamera(mouse, engine.camera);
@@ -105,7 +103,7 @@
             }
         });
 
-        window.addEventListener('mouseup', (e) => {
+        window.addEventListener('mouseup', () => {
             if (selectedObject) {
                 gsap.to(selectedObject.scale, { 
                     x: selectedObject.userData.type === 'avatar' ? 2.5 : 1.8, 

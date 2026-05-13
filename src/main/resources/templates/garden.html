@@ -27,7 +27,7 @@
     <div class="garden-title-3d">EMERALD GARDEN</div>
 
     <div class="hud-overlay">
-        <!-- Navigation Sidebar -->
+        <!-- ナビゲーション -->
         <div class="meta-nav hud-content">
             <a href="/" class="meta-btn"><span>ROOM</span>部屋</a>
             <a href="/garden" class="meta-btn active"><span>GARDEN</span>庭</a>
@@ -36,16 +36,17 @@
             <a href="/products" class="meta-btn mt-2" style="color: #ff0; border-color: rgba(255,255,0,0.3);"><span>SHOP</span>店</a>
         </div>
 
-        <!-- Garden Stats (Top Right) -->
+        <!-- ステータスパネル -->
         <div class="status-panel hud-content" style="border-color: rgba(16, 185, 129, 0.3);">
-            <div class="brand mb-1" style="color: #34d399; font-size: 1.2rem;">BIO_LINK ACTIVE</div>
-            <div class="mb-3">成長サイクル: <span class="h4" th:text="${userLoginCount}"></span> 日目</div>
-            <button onclick="toggleTestMode()" class="btn btn-outline-success btn-sm w-100 rounded-pill">ADMIN CONSOLE</button>
+            <div class="brand mb-1" style="color: #34d399; font-size: 1.2rem;">バイオリンク接続中</div>
+            <div class="mb-3">現在の育成サイクル: <span class="h4" th:text="${userLoginCount}"></span> 日目</div>
+            <p class="small opacity-50">10日間のログインで花が開花します。</p>
+            <button onclick="toggleTestMode()" class="btn btn-outline-success btn-sm w-100 rounded-pill mt-2">管理者コンソール</button>
         </div>
 
-        <!-- Test Panel -->
+        <!-- テストパネル -->
         <div id="test-panel" class="hud-content glass-card" style="display: none; position: fixed; bottom: 20px; right: 20px; width: 300px; border-color: #10b981; padding: 20px;">
-            <h6 class="border-bottom pb-2 mb-3 text-success fw-bold">ENVIRONMENT_CONFIG</h6>
+            <h6 class="border-bottom pb-2 mb-3 text-success fw-bold">環境設定</h6>
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <small>ログイン日数</small>
                 <input type="number" id="test-login" th:value="${userLoginCount}" style="width: 70px; background: rgba(0,0,0,0.5); color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding: 2px 8px;">
@@ -66,10 +67,41 @@
             const level = loginCount - plant.plantedLoginCount;
             const x = (index % 4) * 3 - 4.5;
             const z = Math.floor(index / 4) * 3 - 4.5;
-            const scale = 1.2 + (level * 0.2);
-            const sprite = engine.addSprite('/images/vegetable.png', x, z, scale);
+            
+            // 成長レベルに応じた画像とテキスト
+            const isFullyGrown = level >= 10;
+            const imagePath = isFullyGrown ? '/images/flower.png' : '/images/sprout.png';
+            const statusText = isFullyGrown ? '開花済み' : '成長中...';
+            
+            const scale = 1.2 + (Math.min(level, 10) * 0.15);
+            const sprite = engine.addSprite(imagePath, x, z, scale);
+            
+            // ラベルの作成（簡易的なHUDとして）
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 256; canvas.height = 64;
+            context.fillStyle = isFullyGrown ? '#10b981' : '#ffffff';
+            context.font = 'bold 30px Inter';
+            context.textAlign = 'center';
+            context.fillText(statusText, 128, 40);
+            
+            const labelTexture = new THREE.CanvasTexture(canvas);
+            const labelMaterial = new THREE.SpriteMaterial({ map: labelTexture, transparent: true });
+            const labelSprite = new THREE.Sprite(labelMaterial);
+            labelSprite.position.set(x, scale + 0.5, z);
+            labelSprite.scale.set(3, 0.75, 1);
+            engine.scene.add(labelSprite);
+
+            // アニメーション
             gsap.to(sprite.position, {
-                y: sprite.position.y + 0.3,
+                y: sprite.position.y + 0.2,
+                duration: 2 + Math.random(),
+                repeat: -1,
+                yoyo: true,
+                ease: "power1.inOut"
+            });
+            gsap.to(labelSprite.position, {
+                y: labelSprite.position.y + 0.2,
                 duration: 2 + Math.random(),
                 repeat: -1,
                 yoyo: true,
