@@ -1,149 +1,150 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Garden - Growth Area</title>
+    <title>KOTAN METAVERSE - ガーデン</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/play-area.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
-        body {
-            background: var(--garden-bg);
-            padding-top: 80px;
-        }
+        body { background: #000; margin: 0; overflow: hidden; }
+        #supreme-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+        .hud-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .hud-content { pointer-events: auto; }
         
-        .nature-overlay {
+        .meta-nav {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 80%);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        .garden-header {
-            margin-bottom: 40px;
-            color: #fff;
-        }
-        
-        .plant-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
-            padding: 30px;
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .plant-card:hover {
-            transform: translateY(-10px);
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.3);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-        }
-
-        .plant-img-container {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 20px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 50%;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
             display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
         }
-
-        .plant-img {
+        .meta-btn {
             width: 80px;
             height: 80px;
-            object-fit: contain;
-            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
-        }
-
-        .growth-progress {
-            height: 12px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            overflow: hidden;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
             border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .growth-bar {
-            background: linear-gradient(90deg, #10b981, #34d399);
-            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-            transition: width 1s ease-in-out;
-        }
-
-        .level-badge {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: rgba(16, 185, 129, 0.2);
-            color: #34d399;
-            padding: 4px 12px;
             border-radius: 20px;
-            font-size: 0.75rem;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.7rem;
             font-weight: 700;
+        }
+        .meta-btn:hover, .meta-btn.active {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+            transform: scale(1.1) translateX(10px);
+            color: #34d399;
+        }
+
+        .garden-title-3d {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            color: rgba(16, 185, 129, 0.1);
+            font-size: 5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        .plant-hud {
+            position: fixed;
+            right: 40px;
+            top: 40px;
+            width: 300px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
             border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 20px;
+            color: #fff;
         }
     </style>
 </head>
 <body class="fade-in">
-    <div class="nature-overlay"></div>
+    <div id="supreme-container"></div>
+    <div class="garden-title-3d">EMERALD<br>GARDEN</div>
 
-    <div class="play-area-nav">
-        <a href="/" class="btn btn-outline-light btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-success btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-outline-light btn-sm w-100">Farm</a>
-    </div>
-
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
-
-    <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">ENVIRONMENT_TEST</h6>
-        <div class="d-flex align-items-center gap-2">
-            <span>Login Days:</span>
-            <input type="number" id="test-login" th:value="${userLoginCount}" style="width: 60px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding-left: 5px;">
-        </div>
-        <button onclick="updateTestLogin()" class="btn btn-outline-success btn-sm w-100 mt-3">APPLY_STATE</button>
-    </div>
-
-    <div class="container">
-        <div class="garden-header text-center">
-            <h1 class="display-4 mb-2">Emerald Garden</h1>
-            <p class="opacity-75">Your collection is flourishing. Current Growth Cycle: <strong th:text="${userLoginCount}"></strong> days.</p>
+    <div class="hud-overlay">
+        <div class="meta-nav hud-content">
+            <a href="/" class="meta-btn"><span>ROOM</span><br>部屋</a>
+            <a href="/garden" class="meta-btn active"><span>GARDEN</span><br>庭</a>
+            <a href="/aquarium" class="meta-btn"><span>AQUA</span><br>水槽</a>
+            <a href="/farm" class="meta-btn"><span>FARM</span><br>牧場</a>
+            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
         </div>
 
-        <div class="row justify-content-center">
-            <div th:each="plant : ${plants}" class="col-md-4 col-lg-3 mb-4">
-                <div class="plant-card">
-                    <span class="level-badge" th:text="'LVL ' + (${userLoginCount - plant.plantedLoginCount})"></span>
-                    <div class="plant-img-container">
-                        <img th:src="@{/images/vegetable.png}" class="plant-img" alt="Plant">
-                    </div>
-                    <div class="text-center">
-                        <h6 class="mb-3">Vegetable Clone</h6>
-                        <div class="growth-progress mb-2">
-                            <div class="growth-bar" th:style="'width: ' + (${userLoginCount - plant.plantedLoginCount} * 20) + '%; height: 100%;'"></div>
-                        </div>
-                        <small class="opacity-50 text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.1em;">Growth Progress</small>
-                    </div>
-                </div>
+        <div class="plant-hud hud-content">
+            <h5 class="brand mb-3 text-success">GARDEN STATS</h5>
+            <div class="mb-2">ログイン日数: <span class="h4" th:text="${userLoginCount}"></span></div>
+            <p class="small opacity-50 mb-0">すべての作物が健全に成長しています。</p>
+            <div class="mt-4">
+                <button onclick="toggleTestMode()" class="btn btn-outline-success btn-sm w-100 rounded-pill">管理者コンソール</button>
             </div>
+        </div>
+
+        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #10b981;">
+            <h5 class="border-bottom pb-2 mb-4 text-success fw-bold">ENVIRONMENT_TEST</h5>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span>ログイン日数:</span>
+                <input type="number" id="test-login" th:value="${userLoginCount}" style="width: 80px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 8px; padding: 5px 10px;">
+            </div>
+            <button onclick="updateTestLogin()" class="btn btn-success w-100 mb-2 py-2 fw-bold">適用</button>
+            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品取得</button>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const engine = new SupremeEngine('supreme-container');
+        const platform = engine.createPlatform(0x064e3b); // Greenish platform
+        
+        const plantsData = /*[[${plants}]]*/ [];
+        const loginCount = /*[[${userLoginCount}]]*/ 0;
+
+        // 3D庭園の演出：地面を草っぽく
+        platform.material.roughness = 0.8;
+        platform.material.metalness = 0.2;
+
+        // 作物の配置
+        plantsData.forEach((plant, index) => {
+            const level = loginCount - plant.plantedLoginCount;
+            const x = (index % 4) * 3 - 4.5;
+            const z = Math.floor(index / 4) * 3 - 4.5;
             
-            <div th:if="${#lists.isEmpty(plants)}" class="col-12 text-center mt-5">
-                <div class="glass-card py-5">
-                    <p class="mb-0 opacity-50">No plants found in your garden. Visit the shop to get seeds!</p>
-                </div>
-            </div>
-        </div>
-    </div>
+            // 植物の3D表現：レベルに応じてスケールを変える
+            const scale = 1 + (level * 0.2);
+            const sprite = engine.addSprite('/images/vegetable.png', x, z, scale);
+            
+            // 成長演出（GSAPでゆらゆらさせる）
+            gsap.to(sprite.position, {
+                y: sprite.position.y + 0.2,
+                duration: 2 + Math.random(),
+                repeat: -1,
+                yoyo: true,
+                ease: "power1.inOut"
+            });
+            
+            // パーティクル演出（火の粉のようなもの）
+            const glow = engine.addSprite('/images/vegetable.png', x, z, scale * 1.2);
+            glow.material.opacity = 0.1;
+            glow.material.blending = THREE.AdditiveBlending;
+        });
 
-    <script>
+        // カメラ移動
+        engine.camera.position.set(12, 12, 12);
+
         function toggleTestMode() {
             const panel = document.getElementById('test-panel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
@@ -151,6 +152,11 @@
         function updateTestLogin() {
             const count = document.getElementById('test-login').value;
             fetch('/debug/set-login-count?count=' + count, { method: 'POST' }).then(() => location.reload());
+        }
+        function buyAllProducts() {
+            if (confirm('全商品を取得しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
     </script>
 </body>

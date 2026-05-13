@@ -1,182 +1,192 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Farm - Economy Area</title>
+    <title>KOTAN METAVERSE - ファーム</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/play-area.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
-        body {
-            background: var(--farm-bg);
-            padding-top: 80px;
-        }
-
-        .farm-overlay {
+        body { background: #000; margin: 0; overflow: hidden; }
+        #supreme-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+        .hud-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .hud-content { pointer-events: auto; }
+        
+        .meta-nav {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 0% 100%, rgba(251, 191, 36, 0.05) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        .animal-img {
-            width: 160px;
-            height: 160px;
-            object-fit: contain;
-            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));
-            margin-bottom: 20px;
-        }
-
-        .gacha-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(251, 191, 36, 0.3);
-            border-radius: 30px;
-            padding: 40px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .gacha-btn {
-            background: linear-gradient(135deg, #fbbf24, #d97706);
-            border: none;
-            color: #451a03;
-            font-weight: 800;
-            padding: 15px 30px;
-            border-radius: 15px;
-            font-size: 1.25rem;
-            letter-spacing: 0.05em;
-            box-shadow: 0 10px 0 #92400e;
-            transition: all 0.1s;
-        }
-
-        .gacha-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 0 #92400e;
-        }
-
-        .gacha-btn:active:not(:disabled) {
-            transform: translateY(8px);
-            box-shadow: 0 2px 0 #92400e;
-        }
-
-        /* Coupon Styling */
-        .coupon-ticket {
-            background: #fff;
-            color: #451a03;
-            display: flex;
-            border-radius: 12px;
-            overflow: hidden;
-            margin-bottom: 15px;
-            position: relative;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            animation: slideIn 0.5s ease-out forwards;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-30px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .coupon-left {
-            padding: 20px;
-            background: #fbbf24;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 1.5rem;
-            min-width: 120px;
-            border-right: 2px dashed #451a03;
-        }
-
-        .coupon-right {
-            padding: 20px;
-            flex-grow: 1;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
             display: flex;
             flex-direction: column;
+            gap: 20px;
+            z-index: 100;
+        }
+        .meta-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .meta-btn:hover, .meta-btn.active {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.4);
+            transform: scale(1.1) translateX(10px);
+            color: #fbbf24;
         }
 
-        .coupon-dot {
-            position: absolute;
-            left: 112px;
-            width: 16px;
-            height: 16px;
-            background: var(--farm-bg);
-            border-radius: 50%;
+        .farm-title-3d {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            color: rgba(245, 158, 11, 0.1);
+            font-size: 5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            pointer-events: none;
         }
-        .dot-top { top: -8px; }
-        .dot-bottom { bottom: -8px; }
+
+        .gacha-panel {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            width: 350px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 30px;
+            color: #fff;
+            text-align: center;
+        }
+        
+        .coupon-list {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 350px;
+            max-height: 300px;
+            overflow-y: auto;
+            pointer-events: auto;
+        }
+        .mini-coupon {
+            background: rgba(255,255,255,0.05);
+            border: 1px dashed rgba(245, 158, 11, 0.5);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
     </style>
 </head>
 <body class="fade-in">
-    <div class="farm-overlay"></div>
+    <div id="supreme-container"></div>
+    <div class="farm-title-3d">GOLDEN<br>PASTURE</div>
 
-    <div class="play-area-nav">
-        <a href="/" class="btn btn-outline-light btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-outline-light btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-warning btn-sm w-100">Farm</a>
-    </div>
-
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
-
-    <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">FINANCIAL_STIMULATOR</h6>
-        User: <span class="text-white" th:text="${session.user.name}"></span>
-    </div>
-
-    <div class="container text-center">
-        <div class="mb-5">
-            <h1 class="display-4 text-warning mb-2">Golden Pasture</h1>
-            <p class="opacity-75">Harvest your rewards based on your animal investments.</p>
+    <div class="hud-overlay">
+        <div class="meta-nav hud-content">
+            <a href="/" class="meta-btn"><span>ROOM</span><br>部屋</a>
+            <a href="/garden" class="meta-btn"><span>GARDEN</span><br>庭</a>
+            <a href="/aquarium" class="meta-btn"><span>AQUA</span><br>水槽</a>
+            <a href="/farm" class="meta-btn active"><span>FARM</span><br>牧場</a>
+            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
         </div>
 
-        <div class="gacha-card">
-            <img th:src="@{/images/animal.png}" class="animal-img" alt="Farm">
-            <h3 class="mb-3">Animal Value: <span class="text-warning" th:text="${totalAnimalPrice}"></span> <small>JPY</small></h3>
-            <p class="opacity-50 small mb-4">High investment increases your chance for premium coupons.</p>
-            
+        <div class="gacha-panel hud-content">
+            <h4 class="brand mb-4 text-warning">HARVEST GACHA</h4>
+            <div class="mb-4">
+                <small class="opacity-50">ANIMAL TOTAL VALUE</small>
+                <div class="h2 text-warning" th:text="${totalAnimalPrice} + ' 円'"></div>
+            </div>
             <form th:action="@{/farm/gacha}" method="post">
-                <button type="submit" class="gacha-btn w-100 mb-2" th:disabled="${totalAnimalPrice <= 0}">ROLL GACHA</button>
+                <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill fw-bold py-3" th:disabled="${totalAnimalPrice <= 0}">
+                    収穫を開始する
+                </button>
             </form>
-            <div th:if="${totalAnimalPrice <= 0}" class="text-danger small">Need animals in inventory to roll.</div>
+            <div class="mt-4">
+                <button onclick="toggleTestMode()" class="btn btn-outline-warning btn-sm w-100 rounded-pill">管理者コンソール</button>
+            </div>
         </div>
-        
-        <div class="mt-5 text-start" style="max-width: 600px; margin: 0 auto;">
-            <h5 class="text-uppercase tracking-widest opacity-50 mb-4" style="font-size: 0.8rem;">Active Coupons</h5>
-            
-            <div th:each="coupon : ${coupons}" class="coupon-ticket">
-                <div class="coupon-dot dot-top"></div>
-                <div class="coupon-dot dot-bottom"></div>
-                <div class="coupon-left">
-                    OFF
+
+        <div class="coupon-list hud-content">
+            <div th:each="coupon : ${coupons}" class="mini-coupon">
+                <div>
+                    <div class="fw-bold" th:text="${coupon.amount} + '円 OFF'"></div>
+                    <small class="opacity-50">Discount Ticket</small>
                 </div>
-                <div class="coupon-right">
-                    <h4 class="mb-0" th:text="${coupon.amount} + ' JPY'"></h4>
-                    <p class="mb-0 small opacity-50">Authorized Discount Certificate</p>
-                </div>
-                <div class="d-flex align-items-center pe-3">
-                    <span class="badge bg-danger rounded-pill">NEW</span>
-                </div>
+                <span class="badge bg-warning text-dark">READY</span>
             </div>
-            
-            <div th:if="${#lists.isEmpty(coupons)}" class="glass-card text-center py-4">
-                <p class="mb-0 opacity-50">No coupons earned yet. Roll the gacha to win!</p>
+        </div>
+
+        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #f59e0b; z-index: 1000;">
+            <h5 class="border-bottom pb-2 mb-4 text-warning fw-bold">FINANCIAL_CONSOLE</h5>
+            <div class="mb-4">
+                ユーザー: <span class="text-white" th:text="${session.user.name}"></span>
             </div>
+            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品取得</button>
         </div>
     </div>
 
-    <script>
+    <script th:inline="javascript">
+        const engine = new SupremeEngine('supreme-container');
+        const platform = engine.createPlatform(0x78350f); // Golden brown platform
+        
+        const totalAnimalPrice = /*[[${totalAnimalPrice}]]*/ 0;
+
+        // 牧場演出：黄金の草原
+        engine.scene.background = new THREE.Color(0x1a0f00);
+        
+        // どうぶつの配置（価格に応じて数を変える）
+        const animalCount = Math.min(20, Math.floor(totalAnimalPrice / 1000) + 1);
+        for(let i=0; i<animalCount; i++) {
+            const x = THREE.MathUtils.randFloatSpread(10);
+            const z = THREE.MathUtils.randFloatSpread(10);
+            const sprite = engine.addSprite('/images/animal.png', x, z, 2);
+            
+            // 跳ねるアニメーション
+            gsap.to(sprite.position, {
+                y: 1.5,
+                duration: 0.5 + Math.random(),
+                repeat: -1,
+                yoyo: true,
+                ease: "bounce.out",
+                delay: Math.random()
+            });
+        }
+
+        // カメラ演出：ゆっくり回転
+        const originalAnimate = engine.animate.bind(engine);
+        engine.animate = function() {
+            const time = Date.now() * 0.0005;
+            engine.camera.position.x = Math.cos(time) * 15;
+            engine.camera.position.z = Math.sin(time) * 15;
+            engine.camera.lookAt(0, 0, 0);
+            originalAnimate();
+        };
+
         function toggleTestMode() {
             const panel = document.getElementById('test-panel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        function buyAllProducts() {
+            if (confirm('全商品を取得しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
     </script>
 </body>

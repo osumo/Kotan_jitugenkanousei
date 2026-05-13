@@ -1,192 +1,194 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Aquarium - Battle Area</title>
+    <title>KOTAN METAVERSE - アクアリウム</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/play-area.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
-        body {
-            background: var(--aquarium-bg);
-            padding-top: 80px;
-            overflow-x: hidden;
-        }
-
-        .ocean-overlay {
+        body { background: #000; margin: 0; overflow: hidden; }
+        #supreme-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+        .hud-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .hud-content { pointer-events: auto; }
+        
+        .meta-nav {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(180deg, rgba(0,123,255,0.1) 0%, transparent 100%);
-            pointer-events: none;
-            z-index: -1;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
         }
-
-        /* Bubble Animation */
-        .bubble {
-            position: absolute;
-            bottom: -50px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 50%;
-            animation: rise 10s infinite ease-in;
-            z-index: -1;
-        }
-        @keyframes rise {
-            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-            50% { opacity: 0.5; }
-            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
-        }
-
-        .boss-card {
-            background: rgba(0, 0, 0, 0.4);
+        .meta-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.05);
             backdrop-filter: blur(20px);
-            border: 2px solid rgba(220, 53, 69, 0.3);
-            border-radius: 30px;
-            padding: 50px;
-            box-shadow: 0 0 50px rgba(220, 53, 69, 0.2);
-            max-width: 800px;
-            margin: 0 auto;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .boss-img-container {
-            position: relative;
-            margin-bottom: 30px;
-        }
-
-        .boss-img {
-            width: 240px;
-            height: 240px;
-            object-fit: contain;
-            filter: drop-shadow(0 0 20px rgba(220, 53, 69, 0.5));
-            animation: float 4s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-
-        .health-container {
-            background: rgba(0,0,0,0.5);
-            height: 40px;
-            border-radius: 20px;
-            padding: 5px;
             border: 1px solid rgba(255,255,255,0.1);
-            position: relative;
-        }
-
-        .health-bar {
-            background: linear-gradient(90deg, #dc3545, #ff4d5a);
-            height: 100%;
-            border-radius: 15px;
-            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 0 20px rgba(220, 53, 69, 0.5);
-        }
-
-        .boss-name {
-            font-size: 2.5rem;
-            color: #ff4d5a;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            text-shadow: 0 0 15px rgba(220, 53, 69, 0.5);
-        }
-
-        .attack-btn {
-            background: linear-gradient(135deg, #dc3545, #a71d2a);
-            border: none;
-            padding: 15px 40px;
-            border-radius: 50px;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.3);
+            border-radius: 20px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
             transition: all 0.3s;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .meta-btn:hover, .meta-btn.active {
+            background: rgba(0, 191, 255, 0.2);
+            border-color: rgba(0, 191, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.4);
+            transform: scale(1.1) translateX(10px);
+            color: #00bfff;
         }
 
-        .attack-btn:hover:not(:disabled) {
-            transform: scale(1.05);
-            box-shadow: 0 15px 30px rgba(220, 53, 69, 0.5);
+        .aqua-title-3d {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            color: rgba(0, 191, 255, 0.1);
+            font-size: 5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            pointer-events: none;
         }
 
-        .attack-btn:active:not(:disabled) {
-            transform: scale(0.95);
+        .boss-hud {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            text-align: center;
+            color: #fff;
+        }
+        .hp-bar-outer {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 1px solid rgba(255,0,0,0.3);
+        }
+        .hp-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #f00, #ff7f00);
+            box-shadow: 0 0 20px #f00;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .attack-panel {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            color: #fff;
+            text-align: center;
         }
     </style>
 </head>
 <body class="fade-in">
-    <div class="ocean-overlay"></div>
-    <!-- Random Bubbles -->
-    <script>
-        for (let i = 0; i < 15; i++) {
-            const b = document.createElement('div');
-            b.className = 'bubble';
-            const size = Math.random() * 40 + 10;
-            b.style.width = size + 'px';
-            b.style.height = size + 'px';
-            b.style.left = Math.random() * 100 + 'vw';
-            b.style.animationDuration = (Math.random() * 5 + 5) + 's';
-            b.style.animationDelay = (Math.random() * 5) + 's';
-            document.body.appendChild(b);
-        }
-    </script>
+    <div id="supreme-container"></div>
+    <div class="aqua-title-3d">ABYSSAL<br>DEPTH</div>
 
-    <div class="play-area-nav">
-        <a href="/" class="btn btn-outline-light btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-outline-light btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-info btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-outline-light btn-sm w-100">Farm</a>
-    </div>
-
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
-
-    <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">COMBAT_SIMULATOR</h6>
-        <div class="d-flex align-items-center gap-2">
-            <span>Boss HP:</span>
-            <input type="number" id="test-hp" th:value="${boss.hp}" style="width: 80px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding-left: 5px;">
-        </div>
-        <button onclick="updateTestHp()" class="btn btn-outline-success btn-sm w-100 mt-3">FORCE_OVERRIDE</button>
-    </div>
-
-    <div class="container text-center">
-        <div class="mb-5">
-            <h1 class="display-4 text-info mb-0">Abyssal Depth</h1>
-            <p class="opacity-50 text-uppercase small tracking-widest">Sector 7-B - Restricted Area</p>
+    <div class="hud-overlay">
+        <div class="meta-nav hud-content">
+            <a href="/" class="meta-btn"><span>ROOM</span><br>部屋</a>
+            <a href="/garden" class="meta-btn"><span>GARDEN</span><br>庭</a>
+            <a href="/aquarium" class="meta-btn active"><span>AQUA</span><br>水槽</a>
+            <a href="/farm" class="meta-btn"><span>FARM</span><br>牧場</a>
+            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
         </div>
 
-        <div class="boss-card">
-            <div class="boss-img-container">
-                <img th:src="@{/images/boss.png}" class="boss-img" alt="Boss">
+        <div class="boss-hud">
+            <h2 class="brand mb-0" th:text="${boss.name}">BOSS NAME</h2>
+            <div class="hp-bar-outer">
+                <div class="hp-bar-inner" th:style="'width: ' + (${boss.hp} * 100 / ${boss.maxHp}) + '%;'"></div>
             </div>
-            
-            <h2 class="boss-name mb-4" th:text="${boss.name}"></h2>
-            
-            <div class="health-container mb-4">
-                <div class="health-bar" th:style="'width: ' + (${boss.hp} * 100 / ${boss.maxHp}) + '%;'"></div>
-                <div class="position-absolute w-100 start-0 top-0 h-100 d-flex align-items-center justify-content-center fw-bold" 
-                     style="font-size: 0.9rem; letter-spacing: 2px;" th:text="${boss.hp} + ' / ' + ${boss.maxHp} + ' HP'"></div>
+            <div class="small mt-1 opacity-50" th:text="${boss.hp} + ' / ' + ${boss.maxHp} + ' HP'"></div>
+        </div>
+
+        <div class="attack-panel hud-content">
+            <div class="mb-3">
+                <small class="opacity-50">CURRENT RAID POWER</small>
+                <div class="h3 text-info" th:text="${totalWeight} + 'g'"></div>
             </div>
-
-            <p class="text-white opacity-75 mb-4">
-                Your accumulated fish weight serves as your attack power. <br>
-                Current Raid Power: <strong class="text-info" th:text="${totalWeight}"></strong>g
-            </p>
-
             <form th:action="@{/aquarium/attack}" method="post">
-                <button type="submit" class="attack-btn btn btn-danger btn-lg text-white" th:disabled="${boss.hp <= 0 or totalWeight <= 0}">
-                    INITIALIZE RAID ATTACK
+                <button type="submit" class="btn btn-danger btn-lg w-100 rounded-pill fw-bold py-3" th:disabled="${boss.hp <= 0 or totalWeight <= 0}">
+                    INITIALIZE ATTACK
                 </button>
             </form>
-            
-            <div th:if="${boss.hp <= 0}" class="mt-4 fade-in">
-                <h3 class="text-success">TARGET NEUTRALIZED</h3>
-                <p class="opacity-50">Victory attained. Awaiting next cycle.</p>
+            <div class="mt-4">
+                <button onclick="toggleTestMode()" class="btn btn-outline-info btn-sm w-100 rounded-pill">管理者コンソール</button>
             </div>
+        </div>
+
+        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #00bfff; z-index: 1000;">
+            <h5 class="border-bottom pb-2 mb-4 text-info fw-bold">COMBAT_SIMULATOR</h5>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span>ボス HP:</span>
+                <input type="number" id="test-hp" th:value="${boss.hp}" style="width: 100px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 8px; padding: 5px 10px;">
+            </div>
+            <button onclick="updateTestHp()" class="btn btn-info w-100 mb-2 py-2 fw-bold">HP強制変更</button>
+            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品取得</button>
         </div>
     </div>
 
-    <script>
+    <script th:inline="javascript">
+        const engine = new SupremeEngine('supreme-container');
+        const platform = engine.createPlatform(0x0c4a6e); // Deep blue platform
+        
+        const bossData = /*[[${boss}]]*/ {};
+        const totalWeight = /*[[${totalWeight}]]*/ 0;
+
+        // 水中演出：背景を青く、霧を追加
+        engine.scene.background = new THREE.Color(0x000a1a);
+        engine.scene.fog = new THREE.FogExp2(0x000a1a, 0.05);
+
+        // 泡の演出
+        const bubbleCount = 200;
+        const bubbles = [];
+        for(let i=0; i<bubbleCount; i++) {
+            const b = engine.addSprite('/images/fish.png', THREE.MathUtils.randFloatSpread(20), THREE.MathUtils.randFloatSpread(20), 0.2);
+            b.position.y = Math.random() * 20;
+            b.userData = { speed: 0.02 + Math.random() * 0.05 };
+            bubbles.push(b);
+        }
+
+        // ボスの配置
+        const bossSprite = engine.addSprite('/images/boss.png', 0, 0, 6);
+        bossSprite.position.y = 3;
+        
+        // ボスの浮遊アニメーション
+        gsap.to(bossSprite.position, {
+            y: 4,
+            duration: 3,
+            repeat: -1,
+            yoyo: true,
+            ease: "power1.inOut"
+        });
+
+        // アニメーションループに泡の動きを追加
+        const originalAnimate = engine.animate.bind(engine);
+        engine.animate = function() {
+            bubbles.forEach(b => {
+                b.position.y += b.userData.speed;
+                if(b.position.y > 15) b.position.y = -5;
+                b.position.x += Math.sin(Date.now() * 0.001 + b.position.y) * 0.01;
+            });
+            originalAnimate();
+        };
+
         function toggleTestMode() {
             const panel = document.getElementById('test-panel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
@@ -194,6 +196,11 @@
         function updateTestHp() {
             const hp = document.getElementById('test-hp').value;
             fetch('/debug/set-boss-hp?hp=' + hp, { method: 'POST' }).then(() => location.reload());
+        }
+        function buyAllProducts() {
+            if (confirm('全商品を取得しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
     </script>
 </body>

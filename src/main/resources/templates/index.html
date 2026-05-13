@@ -1,132 +1,205 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Room - Open Area</title>
+    <title>KOTAN METAVERSE - マイルーム</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/play-area.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script th:src="@{/js/supreme-engine.js}"></script>
     <style>
         body {
-            background: var(--room-bg);
-            height: 100vh;
+            background: #000;
+            margin: 0;
             overflow: hidden;
         }
-        
-        #main-stage {
-            position: relative;
+        #supreme-container {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100vw;
             height: 100vh;
-            background-image: 
-                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-            background-size: 50px 50px;
-            perspective: 1000px;
+            z-index: 1;
         }
-
-        .room-item {
-            position: absolute;
-            width: 64px;
-            height: 64px;
-            cursor: grab;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
-        }
-        
-        .room-item:active { 
-            cursor: grabbing;
-            transform: scale(1.15) translateY(-10px);
-            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.7));
-            z-index: 2000 !important;
-        }
-
-        .room-item img {
+        .hud-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            object-fit: contain;
             pointer-events: none;
+            z-index: 10;
+            border: 2px solid rgba(0, 255, 255, 0.05);
+            box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
         }
-
-        .avatar {
-            border: 2px solid rgba(255,255,255,0.5);
-            border-radius: 12px;
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(4px);
-            box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
-        }
-
-        .stage-overlay {
+        .hud-content { pointer-events: auto; }
+        
+        .meta-nav {
             position: fixed;
-            bottom: 0;
-            width: 100%;
-            height: 200px;
-            background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
-            pointer-events: none;
-            z-index: 5;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
+        }
+        .meta-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.7rem;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .meta-btn i { font-size: 1.2rem; margin-bottom: 5px; }
+        .meta-btn:hover, .meta-btn.active {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+            transform: scale(1.1) translateX(10px);
+            color: #0ff;
         }
 
-        .room-title {
+        .system-info {
             position: fixed;
-            top: 30px;
+            top: 40px;
             right: 40px;
             text-align: right;
-            z-index: 10;
-            pointer-events: none;
+            color: #0ff;
+            font-family: 'Fira Code', monospace;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
         }
-        .room-title h1 {
-            font-size: 3rem;
-            margin: 0;
-            opacity: 0.2;
+        
+        .room-title-3d {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            color: rgba(255,255,255,0.1);
+            font-size: 5rem;
+            font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.2em;
+            pointer-events: none;
+            line-height: 0.8;
         }
     </style>
 </head>
 <body class="fade-in">
-    <div class="play-area-nav">
-        <div class="mb-3 border-bottom pb-2 text-center">
-            <small class="text-uppercase opacity-50 fw-bold" style="font-size: 0.6rem;">Navigation</small>
+    <div id="supreme-container"></div>
+    
+    <div class="room-title-3d">PRIVATE<br>ROOM</div>
+
+    <div class="hud-overlay">
+        <div class="meta-nav hud-content">
+            <a href="/" class="meta-btn active"><span>ROOM</span><br>部屋</a>
+            <a href="/garden" class="meta-btn"><span>GARDEN</span><br>庭</a>
+            <a href="/aquarium" class="meta-btn"><span>AQUA</span><br>水槽</a>
+            <a href="/farm" class="meta-btn"><span>FARM</span><br>牧場</a>
+            <a href="/products" class="meta-btn mt-4" style="background: rgba(255, 255, 0, 0.1); border-color: rgba(255,255,0,0.3); color: #ff0;"><span>SHOP</span><br>店</a>
         </div>
-        <a href="/" class="btn btn-primary btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-outline-light btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-outline-light btn-sm w-100">Farm</a>
-        <a href="/products" class="btn btn-secondary btn-sm w-100 mt-2">Shop</a>
-    </div>
 
-    <div class="room-title">
-        <h1>Private Room</h1>
-    </div>
-
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
-
-    <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">SYSTEM_DIAGNOSTICS</h6>
-        <div class="d-flex align-items-center gap-2 mb-2">
-            <span>Login Count:</span>
-            <input type="number" id="test-login" th:value="${session.user.loginCount}" style="width: 60px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding-left: 5px;">
+        <div class="system-info hud-content">
+            <div class="h2 brand mb-0" style="letter-spacing: 5px;">KOTAN OS v5.0</div>
+            <div class="small opacity-50">LOCATION: CORE_PRIVATE_SECTOR</div>
+            <div class="mt-4">
+                <button onclick="toggleTestMode()" class="btn btn-outline-info btn-sm rounded-pill px-4 py-2" style="border-width: 2px; font-weight: 800;">ADMIN CONSOLE</button>
+            </div>
         </div>
-        <button onclick="updateTestLogin()" class="btn btn-outline-success btn-sm w-100 mt-2">APPLY CHANGES</button>
+
+        <div id="test-panel" class="hud-content" style="display: none; position: fixed; bottom: 40px; right: 40px; background: rgba(0,0,0,0.9); padding: 30px; border-radius: 20px; border: 2px solid #0ff; box-shadow: 0 0 50px rgba(0,255,255,0.2);">
+            <h5 class="border-bottom pb-2 mb-4 text-info fw-bold">SYSTEM DIAGNOSTICS</h5>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span>ログイン日数:</span>
+                <input type="number" id="test-login" th:value="${session.user.loginCount}" style="width: 80px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 8px; padding: 5px 10px;">
+            </div>
+            <button onclick="updateTestLogin()" class="btn btn-info w-100 mb-2 py-2 fw-bold">設定を適用</button>
+            <button onclick="buyAllProducts()" class="btn btn-warning w-100 py-2 fw-bold">全商品を一括取得</button>
+        </div>
     </div>
 
-    <div id="main-stage">
-        <div class="stage-overlay"></div>
+    <script th:inline="javascript">
+        const engine = new SupremeEngine('supreme-container');
+        const platform = engine.createPlatform(0x2a2a4a);
         
-        <!-- アバター（移動可能） -->
-        <div class="room-item avatar draggable-avatar" 
-             th:style="'left: ' + (${session.user.avatarX != null ? session.user.avatarX : 0} * 50) + 'px; top: ' + (${session.user.avatarY != null ? session.user.avatarY : 0} * 50) + 'px;'">
-            <img th:src="@{/images/avatar.png}" alt="Avatar">
-        </div>
+        const itemsData = /*[[${roomItems}]]*/ [];
+        const userData = /*[[${session.user}]]*/ {};
 
-        <!-- アイテム（移動可能） -->
-        <div th:each="item : ${roomItems}" class="room-item draggable-item" th:data-id="${item.id}"
-             th:style="'left: ' + (${item.x} * 50) + 'px; top: ' + (${item.y} * 50) + 'px;'">
-            <img th:src="@{/images/others.png}" alt="Item">
-        </div>
-    </div>
+        // アバターの配置
+        const avatar = engine.addSprite('/images/avatar.png', (userData.avatarX - 7.5), (userData.avatarY - 7.5), 2.5);
+        avatar.userData = { type: 'avatar' };
+        
+        // アイテムの配置
+        itemsData.forEach(item => {
+            const sprite = engine.addSprite('/images/others.png', (item.x - 7.5), (item.y - 7.5), 1.8);
+            sprite.userData = { id: item.id, type: 'item' };
+        });
 
-    <script>
+        // 3Dドラッグ＆ドロップ
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        let selectedObject = null;
+
+        window.addEventListener('mousedown', (e) => {
+            if (e.target.tagName !== 'CANVAS') return;
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, engine.camera);
+            const intersects = raycaster.intersectObjects(engine.scene.children);
+            if (intersects.length > 0 && intersects[0].object instanceof THREE.Sprite) {
+                selectedObject = intersects[0].object;
+                gsap.to(selectedObject.scale, { x: 3, y: 3, duration: 0.2 });
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (selectedObject) {
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouse, engine.camera);
+                const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+                const pos = new THREE.Vector3();
+                raycaster.ray.intersectPlane(plane, pos);
+                
+                // 範囲制限
+                pos.x = Math.max(-7, Math.min(7, pos.x));
+                pos.z = Math.max(-7, Math.min(7, pos.z));
+                
+                selectedObject.position.x = pos.x;
+                selectedObject.position.z = pos.z;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (selectedObject) {
+                gsap.to(selectedObject.scale, { 
+                    x: selectedObject.userData.type === 'avatar' ? 2.5 : 1.8, 
+                    y: selectedObject.userData.type === 'avatar' ? 2.5 : 1.8, 
+                    duration: 0.2 
+                });
+                
+                const x = Math.round(selectedObject.position.x + 7.5);
+                const z = Math.round(selectedObject.position.z + 7.5);
+                
+                if (selectedObject.userData.type === 'avatar') {
+                    fetch(`/room/avatar/move?x=${x}&y=${z}`, { method: 'POST' });
+                } else if (selectedObject.userData.id) {
+                    fetch(`/room/move?id=${selectedObject.userData.id}&x=${x}&y=${z}`, { method: 'POST' });
+                }
+                selectedObject = null;
+            }
+        });
+
         function toggleTestMode() {
             const panel = document.getElementById('test-panel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
@@ -135,52 +208,11 @@
             const count = document.getElementById('test-login').value;
             fetch('/debug/set-login-count?count=' + count, { method: 'POST' }).then(() => location.reload());
         }
-
-        const stage = document.getElementById('main-stage');
-        let draggedElement = null;
-        let offsetX = 0; let offsetY = 0;
-
-        document.addEventListener('mousedown', (e) => {
-            const el = e.target.closest('.room-item');
-            if (el) {
-                draggedElement = el;
-                const rect = draggedElement.getBoundingClientRect();
-                offsetX = e.clientX - rect.left;
-                offsetY = e.clientY - rect.top;
-                draggedElement.style.transition = 'none'; // ドラッグ中はアニメーションをオフ
+        function buyAllProducts() {
+            if (confirm('全商品を取得しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
             }
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            if (draggedElement) {
-                let x = e.clientX - offsetX;
-                let y = e.clientY - offsetY;
-                
-                x = Math.max(0, x);
-                y = Math.max(0, y);
-
-                draggedElement.style.left = x + 'px';
-                draggedElement.style.top = y + 'px';
-            }
-        });
-
-        document.addEventListener('mouseup', (e) => {
-            if (draggedElement) {
-                const x = Math.round(parseInt(draggedElement.style.left) / 50);
-                const y = Math.round(parseInt(draggedElement.style.top) / 50);
-                
-                draggedElement.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                draggedElement.style.left = (x * 50) + 'px';
-                draggedElement.style.top = (y * 50) + 'px';
-
-                if (draggedElement.classList.contains('avatar')) {
-                    fetch(`/room/avatar/move?x=${x}&y=${y}`, { method: 'POST' });
-                } else {
-                    fetch(`/room/move?id=${draggedElement.getAttribute('data-id')}&x=${x}&y=${y}`, { method: 'POST' });
-                }
-                draggedElement = null;
-            }
-        });
+        }
     </script>
 </body>
 </html>
