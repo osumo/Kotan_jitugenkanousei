@@ -95,27 +95,29 @@
     <div class="nature-overlay"></div>
 
     <div class="play-area-nav">
-        <a href="/" class="btn btn-outline-light btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-success btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-outline-light btn-sm w-100">Farm</a>
+        <a href="/" class="btn btn-outline-light btn-sm w-100">マイルーム</a>
+        <a href="/garden" class="btn btn-success btn-sm w-100">ガーデン</a>
+        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">アクアリウム</a>
+        <a href="/farm" class="btn btn-outline-light btn-sm w-100">ファーム</a>
+        <a href="/products" class="btn btn-secondary btn-sm w-100 mt-2">ショップ</a>
     </div>
 
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
+    <button id="test-toggle" onclick="toggleTestMode()">テストモード切替</button>
 
     <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">ENVIRONMENT_TEST</h6>
+        <h6 class="border-bottom pb-2 mb-3">環境テスト</h6>
         <div class="d-flex align-items-center gap-2">
-            <span>Login Days:</span>
+            <span>ログイン日数:</span>
             <input type="number" id="test-login" th:value="${userLoginCount}" style="width: 60px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding-left: 5px;">
         </div>
-        <button onclick="updateTestLogin()" class="btn btn-outline-success btn-sm w-100 mt-3">APPLY_STATE</button>
+        <button onclick="updateTestLogin()" class="btn btn-outline-success btn-sm w-100 mt-3">状態を適用</button>
+        <button onclick="buyAllProducts()" class="btn btn-outline-warning btn-sm w-100 mt-2">全商品を1つずつ購入</button>
     </div>
 
     <div class="container">
         <div class="garden-header text-center">
-            <h1 class="display-4 mb-2">Emerald Garden</h1>
-            <p class="opacity-75">Your collection is flourishing. Current Growth Cycle: <strong th:text="${userLoginCount}"></strong> days.</p>
+            <h1 class="display-4 mb-2">エメラルドガーデン</h1>
+            <p class="opacity-75">作物は順調に育っています。現在の育成サイクル: <strong th:text="${userLoginCount}"></strong> 日目</p>
         </div>
 
         <div class="row justify-content-center">
@@ -126,18 +128,18 @@
                         <img th:src="@{/images/vegetable.png}" class="plant-img" alt="Plant">
                     </div>
                     <div class="text-center">
-                        <h6 class="mb-3">Vegetable Clone</h6>
+                        <h6 class="mb-3">クローン野菜</h6>
                         <div class="growth-progress mb-2">
                             <div class="growth-bar" th:style="'width: ' + (${userLoginCount - plant.plantedLoginCount} * 20) + '%; height: 100%;'"></div>
                         </div>
-                        <small class="opacity-50 text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.1em;">Growth Progress</small>
+                        <small class="opacity-50 text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.1em;">成長度</small>
                     </div>
                 </div>
             </div>
             
             <div th:if="${#lists.isEmpty(plants)}" class="col-12 text-center mt-5">
                 <div class="glass-card py-5">
-                    <p class="mb-0 opacity-50">No plants found in your garden. Visit the shop to get seeds!</p>
+                    <p class="mb-0 opacity-50">ガーデンに作物がありません。ショップで種を購入しましょう！</p>
                 </div>
             </div>
         </div>
@@ -151,6 +153,11 @@
         function updateTestLogin() {
             const count = document.getElementById('test-login').value;
             fetch('/debug/set-login-count?count=' + count, { method: 'POST' }).then(() => location.reload());
+        }
+        function buyAllProducts() {
+            if (confirm('すべての商品を1つずつ購入しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
     </script>
 </body>

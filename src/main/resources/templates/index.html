@@ -86,28 +86,29 @@
 <body class="fade-in">
     <div class="play-area-nav">
         <div class="mb-3 border-bottom pb-2 text-center">
-            <small class="text-uppercase opacity-50 fw-bold" style="font-size: 0.6rem;">Navigation</small>
+            <small class="text-uppercase opacity-50 fw-bold" style="font-size: 0.6rem;">ナビゲーション</small>
         </div>
-        <a href="/" class="btn btn-primary btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-outline-light btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-outline-light btn-sm w-100">Farm</a>
-        <a href="/products" class="btn btn-secondary btn-sm w-100 mt-2">Shop</a>
+        <a href="/" class="btn btn-primary btn-sm w-100">マイルーム</a>
+        <a href="/garden" class="btn btn-outline-light btn-sm w-100">ガーデン</a>
+        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">アクアリウム</a>
+        <a href="/farm" class="btn btn-outline-light btn-sm w-100">ファーム</a>
+        <a href="/products" class="btn btn-secondary btn-sm w-100 mt-2">ショップ</a>
     </div>
 
     <div class="room-title">
-        <h1>Private Room</h1>
+        <h1>プライベートルーム</h1>
     </div>
 
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
+    <button id="test-toggle" onclick="toggleTestMode()">テストモード切替</button>
 
     <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">SYSTEM_DIAGNOSTICS</h6>
+        <h6 class="border-bottom pb-2 mb-3">システム診断</h6>
         <div class="d-flex align-items-center gap-2 mb-2">
-            <span>Login Count:</span>
+            <span>ログイン日数:</span>
             <input type="number" id="test-login" th:value="${session.user.loginCount}" style="width: 60px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding-left: 5px;">
         </div>
-        <button onclick="updateTestLogin()" class="btn btn-outline-success btn-sm w-100 mt-2">APPLY CHANGES</button>
+        <button onclick="updateTestLogin()" class="btn btn-outline-success btn-sm w-100 mt-2">設定を適用</button>
+        <button onclick="buyAllProducts()" class="btn btn-outline-warning btn-sm w-100 mt-2">全商品を1つずつ購入</button>
     </div>
 
     <div id="main-stage">
@@ -134,6 +135,11 @@
         function updateTestLogin() {
             const count = document.getElementById('test-login').value;
             fetch('/debug/set-login-count?count=' + count, { method: 'POST' }).then(() => location.reload());
+        }
+        function buyAllProducts() {
+            if (confirm('すべての商品を1つずつ購入しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
 
         const stage = document.getElementById('main-stage');

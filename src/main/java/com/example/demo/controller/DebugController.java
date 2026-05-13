@@ -40,4 +40,33 @@ public class DebugController {
         }
         return "Error";
     }
+
+    @PostMapping("/debug/buy-all-products")
+    @ResponseBody
+    public String buyAllProducts(HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) return "Error";
+
+        java.util.List<com.example.demo.model.Product> products = appMapper.findAllProducts();
+        for (com.example.demo.model.Product product : products) {
+            com.example.demo.model.Inventory inventory = new com.example.demo.model.Inventory();
+            inventory.setUserId(user.getId());
+            inventory.setProductId(product.getId());
+            appMapper.insertInventory(inventory);
+
+            if ("その他".equals(product.getCategory())) {
+                com.example.demo.model.RoomItem roomItem = new com.example.demo.model.RoomItem();
+                roomItem.setInventoryId(inventory.getId());
+                roomItem.setX(new java.util.Random().nextInt(15));
+                roomItem.setY(new java.util.Random().nextInt(10));
+                appMapper.insertRoomItem(roomItem);
+            } else if ("野菜".equals(product.getCategory())) {
+                com.example.demo.model.GardenPlant plant = new com.example.demo.model.GardenPlant();
+                plant.setInventoryId(inventory.getId());
+                plant.setPlantedLoginCount(user.getLoginCount());
+                appMapper.insertGardenPlant(plant);
+            }
+        }
+        return "OK";
+    }
 }

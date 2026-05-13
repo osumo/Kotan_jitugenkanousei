@@ -132,27 +132,29 @@
     </script>
 
     <div class="play-area-nav">
-        <a href="/" class="btn btn-outline-light btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-outline-light btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-info btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-outline-light btn-sm w-100">Farm</a>
+        <a href="/" class="btn btn-outline-light btn-sm w-100">マイルーム</a>
+        <a href="/garden" class="btn btn-outline-light btn-sm w-100">ガーデン</a>
+        <a href="/aquarium" class="btn btn-info btn-sm w-100">アクアリウム</a>
+        <a href="/farm" class="btn btn-outline-light btn-sm w-100">ファーム</a>
+        <a href="/products" class="btn btn-secondary btn-sm w-100 mt-2">ショップ</a>
     </div>
 
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
+    <button id="test-toggle" onclick="toggleTestMode()">テストモード切替</button>
 
     <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">COMBAT_SIMULATOR</h6>
+        <h6 class="border-bottom pb-2 mb-3">戦闘シミュレーター</h6>
         <div class="d-flex align-items-center gap-2">
-            <span>Boss HP:</span>
+            <span>ボス HP:</span>
             <input type="number" id="test-hp" th:value="${boss.hp}" style="width: 80px; background: #111; color: #0f0; border: 1px solid #0f0; border-radius: 4px; padding-left: 5px;">
         </div>
-        <button onclick="updateTestHp()" class="btn btn-outline-success btn-sm w-100 mt-3">FORCE_OVERRIDE</button>
+        <button onclick="updateTestHp()" class="btn btn-outline-success btn-sm w-100 mt-3">強制上書き</button>
+        <button onclick="buyAllProducts()" class="btn btn-outline-warning btn-sm w-100 mt-2">全商品を1つずつ購入</button>
     </div>
 
     <div class="container text-center">
         <div class="mb-5">
-            <h1 class="display-4 text-info mb-0">Abyssal Depth</h1>
-            <p class="opacity-50 text-uppercase small tracking-widest">Sector 7-B - Restricted Area</p>
+            <h1 class="display-4 text-info mb-0">深海の深淵</h1>
+            <p class="opacity-50 text-uppercase small tracking-widest">セクター 7-B - 制限区域</p>
         </div>
 
         <div class="boss-card">
@@ -169,19 +171,19 @@
             </div>
 
             <p class="text-white opacity-75 mb-4">
-                Your accumulated fish weight serves as your attack power. <br>
-                Current Raid Power: <strong class="text-info" th:text="${totalWeight}"></strong>g
+                所持している魚の総重量が攻撃力になります。<br>
+                現在の攻撃力: <strong class="text-info" th:text="${totalWeight}"></strong>g
             </p>
 
             <form th:action="@{/aquarium/attack}" method="post">
                 <button type="submit" class="attack-btn btn btn-danger btn-lg text-white" th:disabled="${boss.hp <= 0 or totalWeight <= 0}">
-                    INITIALIZE RAID ATTACK
+                    討伐を開始する
                 </button>
             </form>
             
             <div th:if="${boss.hp <= 0}" class="mt-4 fade-in">
-                <h3 class="text-success">TARGET NEUTRALIZED</h3>
-                <p class="opacity-50">Victory attained. Awaiting next cycle.</p>
+                <h3 class="text-success">目標を無力化しました</h3>
+                <p class="opacity-50">勝利。次のサイクルを待機中。</p>
             </div>
         </div>
     </div>
@@ -194,6 +196,11 @@
         function updateTestHp() {
             const hp = document.getElementById('test-hp').value;
             fetch('/debug/set-boss-hp?hp=' + hp, { method: 'POST' }).then(() => location.reload());
+        }
+        function buyAllProducts() {
+            if (confirm('すべての商品を1つずつ購入しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
     </script>
 </body>

@@ -119,38 +119,40 @@
     <div class="farm-overlay"></div>
 
     <div class="play-area-nav">
-        <a href="/" class="btn btn-outline-light btn-sm w-100">Room</a>
-        <a href="/garden" class="btn btn-outline-light btn-sm w-100">Garden</a>
-        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">Aquarium</a>
-        <a href="/farm" class="btn btn-warning btn-sm w-100">Farm</a>
+        <a href="/" class="btn btn-outline-light btn-sm w-100">マイルーム</a>
+        <a href="/garden" class="btn btn-outline-light btn-sm w-100">ガーデン</a>
+        <a href="/aquarium" class="btn btn-outline-light btn-sm w-100">アクアリウム</a>
+        <a href="/farm" class="btn btn-warning btn-sm w-100">ファーム</a>
+        <a href="/products" class="btn btn-secondary btn-sm w-100 mt-2">ショップ</a>
     </div>
 
-    <button id="test-toggle" onclick="toggleTestMode()">Toggle TEST Mode</button>
+    <button id="test-toggle" onclick="toggleTestMode()">テストモード切替</button>
 
     <div id="test-panel" style="display: none;">
-        <h6 class="border-bottom pb-2 mb-3">FINANCIAL_STIMULATOR</h6>
-        User: <span class="text-white" th:text="${session.user.name}"></span>
+        <h6 class="border-bottom pb-2 mb-3">経済シミュレーター</h6>
+        ユーザー: <span class="text-white" th:text="${session.user.name}"></span>
+        <button onclick="buyAllProducts()" class="btn btn-outline-warning btn-sm w-100 mt-3">全商品を1つずつ購入</button>
     </div>
 
     <div class="container text-center">
         <div class="mb-5">
-            <h1 class="display-4 text-warning mb-2">Golden Pasture</h1>
-            <p class="opacity-75">Harvest your rewards based on your animal investments.</p>
+            <h1 class="display-4 text-warning mb-2">黄金の牧草地</h1>
+            <p class="opacity-75">どうぶつへの投資額に応じて報酬を受け取れます。</p>
         </div>
 
         <div class="gacha-card">
             <img th:src="@{/images/animal.png}" class="animal-img" alt="Farm">
-            <h3 class="mb-3">Animal Value: <span class="text-warning" th:text="${totalAnimalPrice}"></span> <small>JPY</small></h3>
-            <p class="opacity-50 small mb-4">High investment increases your chance for premium coupons.</p>
+            <h3 class="mb-3">どうぶつの価値: <span class="text-warning" th:text="${totalAnimalPrice}"></span> <small>円</small></h3>
+            <p class="opacity-50 small mb-4">投資額が高いほど、高額クーポンが当たる確率が上がります。</p>
             
             <form th:action="@{/farm/gacha}" method="post">
-                <button type="submit" class="gacha-btn w-100 mb-2" th:disabled="${totalAnimalPrice <= 0}">ROLL GACHA</button>
+                <button type="submit" class="gacha-btn w-100 mb-2" th:disabled="${totalAnimalPrice <= 0}">ガチャを回す</button>
             </form>
-            <div th:if="${totalAnimalPrice <= 0}" class="text-danger small">Need animals in inventory to roll.</div>
+            <div th:if="${totalAnimalPrice <= 0}" class="text-danger small">ガチャを回すにはインベントリにどうぶつが必要です。</div>
         </div>
         
         <div class="mt-5 text-start" style="max-width: 600px; margin: 0 auto;">
-            <h5 class="text-uppercase tracking-widest opacity-50 mb-4" style="font-size: 0.8rem;">Active Coupons</h5>
+            <h5 class="text-uppercase tracking-widest opacity-50 mb-4" style="font-size: 0.8rem;">所持クーポン</h5>
             
             <div th:each="coupon : ${coupons}" class="coupon-ticket">
                 <div class="coupon-dot dot-top"></div>
@@ -159,8 +161,8 @@
                     OFF
                 </div>
                 <div class="coupon-right">
-                    <h4 class="mb-0" th:text="${coupon.amount} + ' JPY'"></h4>
-                    <p class="mb-0 small opacity-50">Authorized Discount Certificate</p>
+                    <h4 class="mb-0" th:text="${coupon.amount} + ' 円'"></h4>
+                    <p class="mb-0 small opacity-50">正規発行割引証書</p>
                 </div>
                 <div class="d-flex align-items-center pe-3">
                     <span class="badge bg-danger rounded-pill">NEW</span>
@@ -168,7 +170,7 @@
             </div>
             
             <div th:if="${#lists.isEmpty(coupons)}" class="glass-card text-center py-4">
-                <p class="mb-0 opacity-50">No coupons earned yet. Roll the gacha to win!</p>
+                <p class="mb-0 opacity-50">獲得したクーポンはありません。ガチャを回して当てましょう！</p>
             </div>
         </div>
     </div>
@@ -177,6 +179,11 @@
         function toggleTestMode() {
             const panel = document.getElementById('test-panel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        function buyAllProducts() {
+            if (confirm('すべての商品を1つずつ購入しますか？')) {
+                fetch('/debug/buy-all-products', { method: 'POST' }).then(() => location.reload());
+            }
         }
     </script>
 </body>
